@@ -1,0 +1,12 @@
+[serve]
+# Only serve on localhost
+address = "127.0.0.1"
+port = 8080
+# Open browser automatically
+open = true
+
+[build]
+# Build target
+target = "index.html"
+# Use dev mode for faster rebuild during development
+release = false

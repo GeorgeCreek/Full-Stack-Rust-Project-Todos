@@ -1,0 +1,132 @@
+### Authentication Cycle Test - Full Flow
+### Base URL
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### Variables for token storage
+# Token will be captured from login response
+@token = your_token_here
+
+### ============================================
+### POSITIVE TESTS - Authentication Cycle
+### ============================================
+
+### 1. Register a new user (POSITIVE TEST)
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser_{{$timestamp}}",
+  "email": "testuser_{{$timestamp}}@example.com",
+  "password": "password123"
+}
+
+### 2. Login with registered user (POSITIVE TEST)
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser_1769747070",
+  "password": "password123"
+}
+
+### 3. Get user profile with valid token (POSITIVE TEST - PROTECTED ENDPOINT)
+# After successful login, copy the token from response above
+# Or use VS Code REST Client extension to automatically capture: @token = {{login.response.body.token}}
+GET {{baseUrl}}/api/auth/profile
+Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjcsInVzZXJuYW1lIjoidGVzdHVzZXJfMTc2OTc0NzA3MCIsInJvbGUiOiJVc2VyIiwiZXhwIjoxNzY5ODMzNzA4LCJpYXQiOjE3Njk3NDczMDh9.WpStxEvITXELmtAw9Od-GvipHT2tnuHmGsHsKY9n8UU
+
+### ============================================
+### NEGATIVE TESTS - Security Validation
+### ============================================
+
+### 4. Access protected endpoint without token (SHOULD FAIL - 401)
+GET {{baseUrl}}/api/auth/profile
+
+### 5. Access protected endpoint with invalid token (SHOULD FAIL - 401)
+GET {{baseUrl}}/api/auth/profile
+Authorization: Bearer invalid.token.here
+
+### 6. Login with wrong password (SHOULD FAIL - 401)
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser",
+  "password": "wrongpassword"
+}
+
+### 7. Login with non-existent user (SHOULD FAIL - 401)
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "nonexistentuser",
+  "password": "password123"
+}
+
+### 8. Register duplicate username (SHOULD FAIL - 500 or 409)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser",
+  "email": "different@example.com",
+  "password": "password123"
+}
+
+### 9. Register with missing fields (SHOULD FAIL - 400)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser2",
+  "email": "test@example.com"
+}
+
+### 10. Register with short password (SHOULD FAIL - 400)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "testuser3",
+  "email": "test3@example.com",
+  "password": "short"
+}
+
+### ============================================
+### ADDITIONAL TEST ENDPOINTS
+### ============================================
+
+### Test API root endpoint
+GET {{baseUrl}}/api/test
+
+### ============================================
+### EXAMPLE WITH MULTIPLE USERS
+### ============================================
+
+### Register second user
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "johndoe",
+  "email": "john@example.com",
+  "password": "securepass456"
+}
+
+### Login as second user
+# @name loginJohn
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "johndoe",
+  "password": "securepass456"
+}
+
+### Get John's profile
+GET {{baseUrl}}/api/auth/profile
+Authorization: Bearer {{loginJohn.response.body.token}}

@@ -1,0 +1,80 @@
+# config/default.toml
+
+[app]
+name = "full-stack-rust-project"
+env = "development" # development | staging | production
+host = "127.0.0.1"
+port = 8000
+base_url = "http://127.0.0.1:8000"
+
+[server]
+workers = 4
+read_timeout_seconds = 30
+write_timeout_seconds = 30
+idle_timeout_seconds = 60
+max_body_size_bytes = 1048576  # 1MB
+max_connections = 1000
+max_requests_per_connection = 1000
+max_request_body_size_bytes = 1048576  # 1MB
+max_response_body_size_bytes = 1048576  # 1MB
+max_header_size_bytes = 8192  # 8KB
+max_stack_size_bytes = 8388608  # 8MB    
+# Connection timeout settings
+keep_alive_timeout_seconds = 75
+connection_timeout_seconds = 30
+
+[logging]
+level = "debug" # trace | debug | info | warn | error
+file = "logs/app.log"
+
+[cors]
+allowed_origins = ["http://localhost:3000"]
+allowed_methods = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
+allowed_headers = ["Authorization", "Content-Type", "Accept"]
+allow_credentials = true
+max_age_seconds = 600
+
+[database]
+driver = "postgresql"
+host = "127.0.0.1"
+port = 5432
+user = "todo_user"
+password = "todo_password"
+name = "todo_database"
+max_connections = 10
+min_connections = 1
+connect_timeout_seconds = 5
+ssl_mode = "disable"
+# Optional full URL (takes precedence if provided)
+# url = "postgresql://todo_user:todo_password@localhost:5432/todo_database"
+
+[jwt]
+secret = "a_very_long_and_secure_secret_key_for_jwt_signing"
+algorithm = "HS256"
+expiration_minutes = 60
+refresh_expiration_minutes = 1440
+issuer = "full-stack-rust-project"
+# refresh_expiration_days = 7
+
+[redis]
+enabled = false
+url = "redis://127.0.0.1:6379"
+db = 0
+pool_size = 5
+
+[email]
+smtp_host = "smtp.example.com"
+smtp_port = 587
+username = "noreply@example.com"
+password = "email-password"
+from = "noreply@example.com"
+use_tls = true
+
+[security]
+password_pepper = "CHANGE_ME_PEPPER"
+bcrypt_cost = 12
+
+[features]
+enable_signup = true
+enable_email_confirmation = false
+enable_rate_limiter = true

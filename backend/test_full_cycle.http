@@ -1,0 +1,269 @@
+### Full User Cycle Test - Complete Frontend Flow Simulation
+### This simulates a complete user journey from registration to all CRUD operations
+### Base URL
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### Variables for dynamic data
+@timestamp = {{$timestamp}}
+@username = testuser_{{$timestamp}}
+@email = testuser_{{$timestamp}}@example.com
+@password = SecurePass123!
+
+### ============================================
+### STEP 1: USER REGISTRATION
+### ============================================
+
+### Register a new user
+# @name register
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "{{username}}",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Expected Response:
+# Status: 201 Created
+# Body: { "message": "User registered successfully" }
+
+### ============================================
+### STEP 2: USER LOGIN
+### ============================================
+
+### Login with the registered user
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "{{username}}",
+  "password": "{{password}}"
+}
+
+### Expected Response:
+# Status: 200 OK
+# Body: { "token": "eyJ..." }
+
+### Capture token from login response
+@token = {{login.response.body.token}}
+
+### ============================================
+### STEP 3: GET USER PROFILE
+### ============================================
+
+### Get authenticated user's profile
+# @name profile
+GET {{baseUrl}}/api/auth/profile
+Authorization: Bearer {{token}}
+
+### Expected Response:
+# Status: 200 OK
+# Body: { "id": 1, "username": "testuser_...", "email": "testuser_...@example.com" }
+
+### ============================================
+### STEP 4: CREATE TODOS
+### ============================================
+
+### Create first todo - High priority task
+# @name createTodo1
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "Complete project documentation",
+  "description": "Write comprehensive README and API docs",
+  "completed": false
+}
+
+### Create second todo - Shopping list
+# @name createTodo2
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "Buy groceries",
+  "description": "Milk, eggs, bread, coffee",
+  "completed": false
+}
+
+### Create third todo - Already completed task
+# @name createTodo3
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "Setup development environment",
+  "description": "Install Rust, Docker, and PostgreSQL",
+  "completed": true
+}
+
+### Expected Response for each:
+# Status: 201 Created
+# Body: { "id": X, "title": "...", "description": "...", "completed": false, "user_id": Y, "created_at": "...", "updated_at": "..." }
+
+### Capture todo IDs for later use
+@todoId1 = {{createTodo1.response.body.id}}
+@todoId2 = {{createTodo2.response.body.id}}
+@todoId3 = {{createTodo3.response.body.id}}
+
+### ============================================
+### STEP 5: GET ALL TODOS
+### ============================================
+
+### Get all todos for the authenticated user
+# @name getAllTodos
+GET {{baseUrl}}/api/todos
+Authorization: Bearer {{token}}
+
+### Expected Response:
+# Status: 200 OK
+# Body: [ { "id": X, "title": "...", ... }, { "id": Y, "title": "...", ... }, ... ]
+
+### ============================================
+### STEP 6: GET SINGLE TODO
+### ============================================
+
+### Get details of the first todo
+# @name getTodo
+GET {{baseUrl}}/api/todos/{{todoId1}}
+Authorization: Bearer {{token}}
+
+### Expected Response:
+# Status: 200 OK
+# Body: { "id": X, "title": "Complete project documentation", ... }
+
+### ============================================
+### STEP 7: UPDATE TODO
+### ============================================
+
+### Update the first todo - mark as completed
+# @name updateTodo1
+PUT {{baseUrl}}/api/todos/{{todoId1}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "Complete project documentation",
+  "description": "Write comprehensive README and API docs - UPDATED",
+  "completed": true
+}
+
+### Update the second todo - just the title
+# @name updateTodo2
+PUT {{baseUrl}}/api/todos/{{todoId2}}
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "Buy groceries and household items",
+  "description": "Milk, eggs, bread, coffee, paper towels",
+  "completed": false
+}
+
+### Expected Response for each:
+# Status: 200 OK
+# Body: { "id": X, "title": "...", "description": "...", "completed": true/false, "user_id": Y, "created_at": "...", "updated_at": "..." }
+
+### ============================================
+### STEP 8: DELETE TODO
+### ============================================
+
+### Delete the third todo (already completed)
+# @name deleteTodo
+DELETE {{baseUrl}}/api/todos/{{todoId3}}
+Authorization: Bearer {{token}}
+
+### Expected Response:
+# Status: 204 No Content
+
+### ============================================
+### STEP 9: VERIFY FINAL STATE
+### ============================================
+
+### Get all todos again to verify the delete and updates
+# @name finalTodos
+GET {{baseUrl}}/api/todos
+Authorization: Bearer {{token}}
+
+### Expected Response:
+# Status: 200 OK
+# Body: Should contain only 2 todos (todo 3 was deleted)
+
+### ============================================
+### ERROR SCENARIOS - Unauthorized Access
+### ============================================
+
+### Try to access todos without token (should fail)
+GET {{baseUrl}}/api/todos
+
+### Expected Response:
+# Status: 401 Unauthorized
+
+### Try to create todo with invalid token (should fail)
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer invalid_token_here
+
+{
+  "title": "This should fail",
+  "description": "Invalid token",
+  "completed": false
+}
+
+### Expected Response:
+# Status: 401 Unauthorized
+
+### ============================================
+### ERROR SCENARIOS - Invalid Data
+### ============================================
+
+### Try to create todo with empty title (should fail)
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "",
+  "description": "Empty title test",
+  "completed": false
+}
+
+### Expected Response:
+# Status: 400 Bad Request
+
+### Try to update non-existent todo (should fail)
+PUT {{baseUrl}}/api/todos/99999
+Content-Type: {{contentType}}
+Authorization: Bearer {{token}}
+
+{
+  "title": "Non-existent",
+  "description": "This todo doesn't exist",
+  "completed": false
+}
+
+### Expected Response:
+# Status: 404 Not Found
+
+### ============================================
+### SUMMARY OF FULL CYCLE
+### ============================================
+# 
+# ✅ 1. Register new user
+# ✅ 2. Login and receive JWT token
+# ✅ 3. Get user profile
+# ✅ 4. Create 3 todos
+# ✅ 5. List all todos
+# ✅ 6. Get single todo details
+# ✅ 7. Update 2 todos
+# ✅ 8. Delete 1 todo
+# ✅ 9. Verify final state
+# ✅ 10. Test error scenarios
+#
+# This simulates a complete frontend user flow!

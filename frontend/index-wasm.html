@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rust Todo App - wasm-pack</title>
+    <link rel="stylesheet" href="dist/tailwind-8829c5aab4af6fec.css">
+    <style>
+        body { margin: 0; padding: 0; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div id="app"></div>
+    
+    <script type="module">
+        import init from './pkg/frontend.js';
+        await init();
+    </script>
+</body>
+</html>

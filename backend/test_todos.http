@@ -1,0 +1,161 @@
+### Todos API Test - Full CRUD Flow
+### Base URL
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### Variables
+# First login to get a token
+@token = your_token_here
+
+### ============================================
+### SETUP - Get Authentication Token
+### ============================================
+
+### 1. Register a test user (run once)
+POST {{baseUrl}}/api/auth/register
+Content-Type: {{contentType}}
+
+{
+  "username": "todouser",
+  "email": "todouser@example.com",
+  "password": "password123"
+}
+
+### 2. Login to get token
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: {{contentType}}
+
+{
+  "username": "todouser",
+  "password": "password123"
+}
+
+### ============================================
+### CRUD OPERATIONS - Todos
+### ============================================
+
+### 3. Create a new todo (POSITIVE TEST)
+# @name createTodo
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Complete Rust backend project",
+  "description": "Implement authentication and todo CRUD operations"
+}
+
+### 4. Create another todo
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Write documentation",
+  "description": "Document API endpoints and usage"
+}
+
+### 5. Create todo with minimal data
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Quick task",
+  "description": ""
+}
+
+### 6. List all todos (GET)
+GET {{baseUrl}}/api/todos
+Authorization: Bearer {{login.response.body.token}}
+
+### 7. Get specific todo by ID
+# Replace {id} with actual todo ID from create response
+GET {{baseUrl}}/api/todos/4
+Authorization: Bearer {{login.response.body.token}}
+
+### 8. Update a todo (PATCH)
+PATCH {{baseUrl}}/api/todos/4
+Content-Type: {{contentType}}
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Complete Rust backend project - UPDATED",
+  "description": "Implement authentication, todo CRUD, and testing"
+}
+
+### 9. Delete a todo
+DELETE {{baseUrl}}/api/todos/1
+Authorization: Bearer {{login.response.body.token}}
+
+### ============================================
+### NEGATIVE TESTS - Authorization
+### ============================================
+
+### 10. Create todo without authentication (SHOULD FAIL - 401)
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+
+{
+  "title": "Unauthorized todo",
+  "description": "This should fail"
+}
+
+### 11. List todos without authentication (SHOULD FAIL - 401)
+GET {{baseUrl}}/api/todos
+
+### 12. Get todo with invalid token (SHOULD FAIL - 401)
+GET {{baseUrl}}/api/todos/1
+Authorization: Bearer invalid.token.here
+
+### 13. Update todo without authentication (SHOULD FAIL - 401)
+PATCH {{baseUrl}}/api/todos/1
+Content-Type: {{contentType}}
+
+{
+  "title": "Unauthorized update",
+  "description": "This should fail"
+}
+
+### 14. Delete todo without authentication (SHOULD FAIL - 401)
+DELETE {{baseUrl}}/api/todos/1
+
+### ============================================
+### NEGATIVE TESTS - Validation
+### ============================================
+
+### 15. Create todo with missing title (SHOULD FAIL - 400)
+POST {{baseUrl}}/api/todos
+Content-Type: {{contentType}}
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "description": "Missing title field"
+}
+
+### 16. Get non-existent todo (SHOULD FAIL - 404)
+GET {{baseUrl}}/api/todos/99999
+Authorization: Bearer {{login.response.body.token}}
+
+### 17. Update non-existent todo (SHOULD FAIL - 404)
+PATCH {{baseUrl}}/api/todos/99999
+Content-Type: {{contentType}}
+Authorization: Bearer {{login.response.body.token}}
+
+{
+  "title": "Updated title",
+  "description": "Updated description"
+}
+
+### 18. Delete non-existent todo (SHOULD FAIL - 404)
+DELETE {{baseUrl}}/api/todos/99999
+Authorization: Bearer {{login.response.body.token}}
+{
+  "title": "Updated title",
+  "description": "Updated description"
+}
+
+### 18. Delete non-existent todo (SHOULD FAIL - 404)
+DELETE {{baseUrl}}/api/todos/99999
+Authorization: Bearer {{login.response.body.token}}
