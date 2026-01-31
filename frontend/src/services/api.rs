@@ -1,7 +1,11 @@
 use gloo_net::http::Request;
 use serde::{Deserialize, Serialize};
 
-const API_BASE: &str = "http://localhost:3000/api";
+// API base URL - uses environment variable at compile time, defaults to localhost
+const API_BASE: &str = match option_env!("API_BASE_URL") {
+    Some(url) => url,
+    None => "http://localhost:3000/api",
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LoginRequest {

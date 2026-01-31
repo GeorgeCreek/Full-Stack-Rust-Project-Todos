@@ -121,6 +121,14 @@ async fn main() {
     {
         Ok(pool) => {
             tracing::info!("Database connection established");
+            
+            // Run migrations
+            tracing::info!("Running database migrations");
+            match sqlx::migrate!("./migrations").run(&pool).await {
+                Ok(_) => tracing::info!("Migrations completed successfully"),
+                Err(e) => tracing::error!("Migration error: {}", e),
+            }
+            
             pool
         }
         Err(e) => {

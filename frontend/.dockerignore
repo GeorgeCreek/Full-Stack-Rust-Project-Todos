@@ -1,0 +1,13 @@
+target/
+dist/
+.trunk/
+node_modules/
+*.log
+.env
+.env.local
+serve.ps1
+SETUP.md
+WASM_PACK.md
+tailwind.config.js
+package.json
+package-lock.json
